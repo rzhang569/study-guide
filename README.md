@@ -54,7 +54,7 @@ The demo course in [`skills/study-guide/examples/demo`](skills/study-guide/examp
 - **The agent does the research.** It reads the course schedule, syllabus and posted quiz results, and looks for patterns. An example: "checkpoint quiz questions come right after a specific slide".
 - **The mock exam is calibrated without spoilers.** `count_exam.py` measures a sample exam's size and structure without printing any question, so you can still save the real sample for one timed run.
 - **The loop closes.** The page keeps a compact progress report. Copy it out with the **Export progress** button and paste it to your agent, which turns it into targeted drills and rewrites the explanations you misread. When the page runs as a Claude artifact it also tries to sync the report automatically (experimental).
-- **The question banks are audited.** The build warns when the correct answer is usually the longest option, when one letter is the shown answer too often, when every multi-select has the same number of answers, when true/false leans one way, or when a mock question looks like a practice question with new numbers. Warnings point at problems; the author still has to fix them.
+- **The question banks are audited.** The build warns when the correct answer is usually the longest option, when one letter is the shown answer too often, when every multi-select has the same number of answers, when two options of a question read the same, when true/false leans one way, or when a mock question looks like a practice question with new numbers. Warnings point at problems; the author still has to fix them.
 
 ## Install
 
@@ -130,7 +130,8 @@ skills/study-guide/
   SKILL.md               the workflow the agent follows
   references/            content standard, question-bank rules, data format
   assets/                engine.js (the page's logic), page.css
-  scripts/               build.py (check + build), count_exam.py (spoiler-free exam measurement)
+  scripts/               build.py (check + build), count_exam.py (spoiler-free exam measurement),
+                         extract_pptx.py (text and speaker notes from .pptx decks)
   examples/demo/         a complete small course (build it to see the page)
 evals/                   test cases (prompts, fictional inputs, graders) and results
 tests/                   Python and Node regression suites (see Tests)

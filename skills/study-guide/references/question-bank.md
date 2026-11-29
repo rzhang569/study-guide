@@ -26,6 +26,7 @@ If the course publishes official practice questions, the practice bank may inclu
 ## 2. Writing a good choice question
 
 - **Stem:** one clear question in the exam's language and style. If the real exam groups questions under a scenario ("A team's git history…"), do the same: a group `desc` holds the scenario.
+- **Ground the answer in the material.** Put the slide or page the answer rests on in `src` and check the answer against it. For a new calculation, cite the rule it uses and work it out yourself. If the slides don't settle a point, leave the question out rather than filling the gap from memory.
 - **Distractors are real misconceptions.** Each wrong option should be what a student who misunderstands one specific thing would pick: the other direction of a conditional, forgetting to square, the number from one branch only. A distractor nobody would pick is wasted.
 - **Every option gets a `why`:**
   - for the right option, the reason it's right;
@@ -65,7 +66,9 @@ Mirror the exam's short-answer types. If the official bank's short answer is "co
 
 ## 7. Calibrating the mock exam
 
-Match the real paper on:
+Match the real paper on what you know of it. When the format, time or coverage isn't known, the mock is still useful practice, but say so: write in `mock.note` and the hero which settings are your guesses. Without `mock.sections`, the engine uses its own default layout, which is not any real exam.
+
+Match:
 
 - **Sections:** types, in order, with counts. Set them in `course.json` → `mock.sections`. Example: 20 true/false, 10 multiple choice and 5 fill-in for an exam with those parts. If the exam has long short answers the mock cannot grade, leave them to the short-answer tab and offer a shorter time limit in proportion.
 - **Coverage:** each section is drawn in proportion to how many pool questions each lecture has. If the instructor said the weighting differs, set `mock.weights` (`{"L1": 1, "L2": 2, …}`).
@@ -79,7 +82,8 @@ New papers prefer questions not drawn before, so the pool should hold at least t
 `build.py` checks these automatically, as errors (E) or warnings (W):
 
 - (E) ids unique across all banks, groups exist, answers index real options, fill-ins have `accept` with no empty or non-text entries;
-- (W) every choice option has a `why`;
+- (W) every choice option has a `why` that shows some text (`&nbsp;` or an empty tag doesn't count);
+- (W) no two options of a question show the same text (case and markup count, so `mW` and `MW` differ);
 - (W) the right answer is the single longest option in at most about 30% of single-choice questions;
 - (W) multi-select questions don't all have the same number of correct answers;
 - (W) true/false answers are between 30% and 70% True;
@@ -89,7 +93,7 @@ New papers prefer questions not drawn before, so the pool should hold at least t
 
 Check these yourself:
 
-- a distractor is not accidentally also correct (re-solve each question);
+- a distractor is not accidentally also correct (re-solve each question against its `src`);
 - no question gives away another's answer in the same paper;
 - explanations agree with the notes and the slides;
 - numbers work out cleanly by hand.

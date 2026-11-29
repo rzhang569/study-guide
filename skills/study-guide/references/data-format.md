@@ -10,11 +10,11 @@ All files are UTF-8 JSON. Text fields that say HTML may contain inline markup (`
 | `lang` | no (`zh`) | interface language: `zh` or `en` |
 | `storageKey` | yes | progress namespace, letters/digits/`._-`; never change it after the student starts |
 | `lectures` | recommended | ordered lecture labels used by groups, e.g. `["L1", "L2", "L3–L4"]` |
-| `mock.sections` | no | paper layout: `[{ "cat": "tf"\|"single"\|"multi"\|"fill", "n": 10, "title"?: "…", "desc"?: "…", "short"?: "…" }]`. Default: 10 tf, 10 single, 5 multi, 5 fill. Sections with `n: 0` are skipped, but at least one section needs `n` > 0. An empty list is a build error; delete the key to get the default layout |
+| `mock.sections` | no | paper layout: `[{ "cat": "tf"\|"single"\|"multi"\|"fill", "n": 10, "title"?: "…", "desc"?: "…", "short"?: "…" }]`. Default: 10 tf, 10 single, 5 multi, 5 fill (the engine's own layout, not any real exam's). Sections with `n: 0` are skipped, but at least one section needs `n` > 0. An empty list is a build error; delete the key to get the default layout |
 | `mock.weights` | no | `{ "L1": 1, "L2": 2 }` draw proportions instead of pool sizes |
 | `mock.minutes` | no | time limit choices: numbers or `{ "m": 45, "note": "suggested" }`; `0` = no limit |
 | `mock.defaultMinutes` | no | preselected limit (default: the first entry) |
-| `mock.note` | no | extra sentence (HTML) in the mock tab's intro |
+| `mock.note` | no | extra sentence (HTML) in the mock tab's intro; say here which settings are guesses when the real format isn't known |
 | `practiceIntro`, `shortIntro` | no | override the intro text (HTML) of the practice center and the short-answer tab |
 | `tfLabels` | no | true/false option labels, default `["True", "False"]` |
 | `footer` | no | footer HTML (sources, disclaimers) |

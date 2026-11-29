@@ -41,6 +41,7 @@ Python uses only the standard library. Node uses built-in modules (`node:test`,
 `node:vm`, filesystem/path loading, and assertions); there are no npm packages.
 `tests/__init__.py` enables discovery with the exact Python command above, including
 `test_count_exam.py`. That existing test retains its optional pypdf/eval PDF check.
+`test_extract_pptx.py` writes its small decks as raw ZIP/XML, so it needs neither PowerPoint nor a package.
 
 `test_ab.py` covers the eval runner `evals/ab.py` without calling Claude: setting up runs from a git ref
 or a folder, refusing bad names and places, reading cost, builds and writes from an event stream,

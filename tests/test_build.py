@@ -602,6 +602,34 @@ class Audits(unittest.TestCase):
         b.audit('test', [choice('x', opts=['x', 'y'])], rep)
         self.assertIn("lack a 'why'", '\n'.join(rep.warnings))
 
+    def test_a_why_that_shows_nothing_counts_as_missing(self):
+        for blank in ['&nbsp;', ' <b> </b> ', '']:
+            rep = b.Report()
+            b.audit('test', [choice('x', opts=[{'t': 'one', 'why': blank}, {'t': 'two', 'why': 'Fine.'}])], rep)
+            self.assertIn("lack a 'why'", '\n'.join(rep.warnings), repr(blank))
+
+    def test_two_options_with_the_same_text(self):
+        def warned(opts, labels=None, **kw):
+            rep = b.Report()
+            b.audit('test', [choice('x', opts=opts, **kw)], rep, labels)
+            return 'same text' in '\n'.join(rep.warnings)
+        def why(t):
+            return {'t': t, 'why': 'Because.'}
+        self.assertTrue(warned([why('4'), why(' 4 '), why('5')]))
+        self.assertTrue(warned([why('a&amp;b'), why('a&b')]))
+        self.assertTrue(warned(['x', 'x'], type='multi', ans=[0]))
+        # case and markup carry meaning: milliwatt vs megawatt, x squared vs x2
+        self.assertFalse(warned([why('mW'), why('MW')]))
+        self.assertFalse(warned([why('x<sup>2</sup>'), why('x2')]))
+        self.assertFalse(warned([why(''), why('')]))  # blank labels are a different problem, not twins
+        # a true/false option without its own "t" shows the course's label
+        self.assertFalse(warned([{'why': 'a'}, {'why': 'b'}], type='tf'))
+        self.assertTrue(warned([{'why': 'a'}, {'t': 'True', 'why': 'b'}], type='tf'))
+        self.assertTrue(warned([{'why': 'a'}, {'why': 'b'}], labels=['Yes', 'Yes'], type='tf'))
+        rep = b.Report()
+        b.audit('test', [{'id': 'x', 'g': 'g', 'stem': 'Claim.', 'type': 'tf', 'ans': 0}], rep, ['Yes', 'Yes'])
+        self.assertIn('same text', '\n'.join(rep.warnings))  # no opts: the engine still shows both labels
+
     def test_number_swapped_stems_and_math_symbols(self):
         self.assertEqual(b.stem_tokens('<b>Roll 3 dice</b>'), b.stem_tokens('Roll 9 dice'))
         self.assertNotEqual(b.stem_tokens('P(A ∪ B)'), b.stem_tokens('P(A ∩ B)'))
