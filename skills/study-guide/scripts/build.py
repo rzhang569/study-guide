@@ -332,12 +332,40 @@ def cat_of(q, tf_labels=None):
     return t
 
 
+def has_twin_options(q, tf_labels):
+    """Two options of one question that the student would see as the same text. The comparison keeps case
+    and markup, so "mW" and "MW", or "x<sup>2</sup>" and "x2", stay different; only spacing and entities
+    are evened out. A true/false option without its own "t" shows the course's label (engine.js prep)."""
+    opts = q.get("opts")
+    if opts is None and q.get("type") == "tf":
+        opts = [{}, {}]  # the engine fills in both labels
+    if not isinstance(opts, list):
+        return False
+    seen = set()
+    for i, o in enumerate(opts):
+        t = o.get("t") if isinstance(o, dict) else o
+        if t is None and q.get("type") == "tf" and i < len(tf_labels):
+            t = tf_labels[i]
+        if not isinstance(t, str):
+            continue
+        t = " ".join(html.unescape(t).split())
+        if t in seen:
+            return True
+        if t:
+            seen.add(t)
+    return False
+
+
 def audit(name, items, rep, tf_labels=None):
     """Patterns students learn to exploit instead of learning the material."""
     choice = [q for q in items if q.get("type", "single") in ("single", "multi", "tf")]
-    no_why = [q["id"] for q in choice if any(not (isinstance(o, dict) and o.get("why")) for o in (q.get("opts") or [{}, {}]))]
+    # "&nbsp;" or an empty tag shows nothing, so it counts as missing
+    no_why = [q["id"] for q in choice if any(not (isinstance(o, dict) and text_of(o.get("why"))) for o in (q.get("opts") or [{}, {}]))]
     if no_why:
         rep.warn(f"{name}: {len(no_why)} choice questions lack a 'why' on every option (e.g. {', '.join(no_why[:5])})")
+    same = [q["id"] for q in choice if has_twin_options(q, tf_labels or TF_LABELS)]
+    if same:
+        rep.warn(f"{name}: {len(same)} choice questions show two options with the same text (e.g. {', '.join(same[:5])}); make each option say something different")
     singles = [q for q in items if cat_of(q, tf_labels) == "single" and isinstance(q.get("ans"), int) and isinstance(q.get("opts"), list)]
     if len(singles) >= 6:
         def ln(o):

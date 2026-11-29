@@ -42,7 +42,7 @@ Afterwards, open a new shell, because PATH only updates there, and check with `p
 
 ## 1. Find out what the exam is
 
-Get these facts before writing anything. Look them up when you can, and ask the student only for what you cannot find:
+Get these facts first. Look them up when you can, and ask the student only for what you cannot find. Students often don't know the format yet; that doesn't block the notes or the practice bank. Build those from the lectures you have, and say on the page which facts are still unconfirmed (step 3).
 
 - **Exam:** date and time, length in minutes, which lectures are in scope, the format, and allowed materials. Format means question types, how many of each and their points. Materials means note sheets, a calculator or nothing.
 - **Sources:** slides (PDFs or links), readings, the course website, and any official practice questions, quiz results or sample exam.
@@ -61,7 +61,7 @@ Most students have not downloaded anything yet, so don't stop at "please send me
 
 Whichever way, collect only course material for the exam's scope: never homework solutions, answer keys or graded submissions. Fetch a sample exam only if the student asks, and don't open it (see step 2).
 
-Ask only for what you need first: the slides for the lectures in scope. The syllabus, practice questions and a sample exam can come later. Unzip archives yourself. Convert `.pptx` or `.key` decks to PDF when you can, so slide references match the page numbers the student sees.
+Ask only for what you need first: the slides for the lectures in scope. The syllabus, practice questions and a sample exam can come later. Unzip archives yourself. Convert `.pptx` or `.key` decks to PDF when you can, so slide references match the page numbers the student sees. If a `.pptx` can't be converted, or its speaker notes hold content the slides leave out, read it with `python3 <skill-dir>/scripts/extract_pptx.py deck.pptx --output deck.json`: text, tables and speaker notes per slide, numbered 1, 2, 3 in presentation order. Hidden slides count and are marked `hidden`. A PDF export leaves them out unless "Include hidden slides" was ticked, so if the student reads a PDF, check whether it has them before citing page numbers. It can't read text inside pictures, charts or diagrams, so look at the slides it lists under `look`; a slide it couldn't read says so under `problem`.
 
 If you can browse, research the course yourself: the schedule page, the syllabus and posted quiz results. Look for patterns worth telling the student, such as "the in-class checkpoint questions come right after a specific slide" or "the official bank says it uses the same format as the exam". Put the logistics in the page's hero section.
 
@@ -84,7 +84,7 @@ The script never prints question, option or scenario text. It prints:
 
 Use the output to set the mock sections (types and counts) and the time limit. A question that refers back, such as a short answer reusing an earlier scenario, belongs with that scenario when you describe the exam's structure.
 
-If the script cannot tell you something, report it as unknown and ask the student to look at the cover page. Do not write your own probe that prints words or numbers from inside the questions. Even a stray "total" or "%" hints at a question's topic, and the numbers in an equation give the question away.
+If the script cannot tell you something, report it as unknown and ask the student to look at the cover page. If nobody knows, carry on and label your guess (step 3). Do not write your own probe that prints words or numbers from inside the questions. Even a stray "total" or "%" hints at a question's topic, and the numbers in an equation give the question away.
 
 Ask before opening any sample or answer key. Even when the student allows reading it, use it only for calibration (structure, difficulty, style). Never copy its questions or scenarios into the page.
 
@@ -100,6 +100,7 @@ This copies the demo course. Then edit `course.json`:
 - `storageKey`: unique per course and exam, e.g. `"bio201-mt1"`. Progress is stored under it, so **never change it once the student has started**.
 - `mock.sections`: one entry per question type, in exam order, with counts matching the real paper.
 - `mock.minutes`: limits to choose from. Include the real one; if the mock omits long questions, also offer a proportionally shorter one.
+- If the format or time limit is unknown, pick a sensible layout and say it's a guess, in `mock.note` and in the hero ("practice layout: the real exam's format isn't announced yet"). Never present your own counts or the demo's defaults as the real exam. If you can't write a useful mock pool yet, delete `mock.json`; the page then hides the mock tab.
 
 Delete the demo's sections and questions as you replace them. See `references/data-format.md` for every field.
 
@@ -114,7 +115,7 @@ Write one file per lecture in `sections/` (`10-l1.html`, `20-l2.html`, …), plu
 There are three banks. `references/question-bank.md` has the rules and the audit checklist.
 
 - `practice.json`: 8–15 questions per lecture. Mix single choice, true/false, multi-select and fill-in, plus an occasional flashcard. Every option has its own explanation.
-- `mock.json`: **its own questions**, never copies of practice items. Aim for about twice what one paper draws from each type, so repeat papers differ. Match the real exam's style.
+- `mock.json`: **its own questions**, never copies of practice items. Aim for about twice what one paper draws from each type, so repeat papers differ. Match the real exam's style as far as you know it.
 - `short.json` (optional): step-by-step versions of the exam's short-answer types. Each step is a tolerant fill-in, a choice, or a self-check against the model answer.
 
 ## 6. Build and check
@@ -127,6 +128,7 @@ Errors stop the build. Warnings come from the question-bank checks; fix them unl
 
 - the correct answer is the longest option in too many questions;
 - one letter is the shown answer too often;
+- two options of one question show the same text;
 - every multi-select has the same number of answers;
 - a mock question is a practice question with new numbers.
 
